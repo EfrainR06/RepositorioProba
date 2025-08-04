@@ -1,0 +1,435 @@
+---
+title: "Practica2"
+author: "Efrain Retana Segura"
+date: "2025-07-28"
+output: html_document
+---
+
+En este documento vamos a detallar los comandos R, para la presentación de la información según lo visto en clases.
+
+**Ejemplo**
+
+Para eso considere: 
+
+En el ámbito de la salud bucodental, se dice que un infante desertó del hábito de lavado dental si, en contra de las indicaciones directas de sus padres o encargados, se rehúsa a lavarse los dientes y la boca por más de tres días seguidos. El Dr. Carlos Eduardo Méndez Castro, odontólogo, sabía que la deserción de este hábito en los infantes está altamente relacionada con la cantidad de días que se quejan a la hora de lavarse los dientes. Por lo tanto, este odontólogo deseaba investigar si algunas otras características están relacionadas con este tema. Para realizar su estudio, decidió tomar una muestra entre la totalidad de niños y niñas que tenían entre 4 y 8 años cumplidos de edad, y que asistían a algún consultorio de odontología en el cantón de Belén, durante el mes de enero del año 2016. Para realizar la selección de la muestra, elaboró una lista de los cinco consultorios en esta zona que atendían infantes, seleccionó de manera simple al azar dos de esos consultorios y luego, incluyó en la muestra la totalidad de infantes atendidos en esos dos consultorios, obteniendo una muestra de 20 niñas y 22 niños con las edades deseadas. Realizó un estudio que se prolongó por un mes, durante el cual proporcionó a los infantes de la muestra, dotaciones de pasta dental con tres diferentes niveles de sabor a menta. Las características consideradas en el estudio y las mediciones realizadas al final del mes se muestran a continuación: 
+
+**VARIABLE/Descripcion**
+
+Npaciente/ Número de Paciente: Identificación del niño o la niña.
+
+SEXO/ Sexo: del niño o la niña M: Mujer H: Hombre.
+
+EDAD/ Edad: Años de edad del niño o la niña. Redondeada a años cumplidos.
+
+PESO/ Peso: Peso del niño o la niña (kilogramos). Redondeado al décimo más cercano.
+
+TALLA/ Talla: Estatura del niño o la niña (centímetros). Redondeada a la unidad más cercana.
+
+TIPOPASTA/ Tipo de Pasta: Escala que mide qué tan fuerte es el sabor a menta de la pasta utilizada por el niño o la niña 1: Suave 2: Medio   3: Fuerte.
+
+CANTDIASQ Cantidad de días con quejas: Cantidad de días del mes de enero en que el niño o la niña se quejó en alguno de los momentos de lavarse sus dientes.
+
+Seguidamente se presenta la base de datos elaborada con los 42 registros correspondientes a los niños y niñas que se incluyeron en la muestra.
+
+**Lectura de datos**
+
+Lo primero que debemos hace, es la lectura de datos, para eso se deben instalar el paquete readxl con el comando (install.packages("readxl")).
+
+y luego instalamos la libreria y leemos los datos.
+
+```{r}
+if (!require("readxl")){
+  install.packages("readxl")
+library("readxl")
+}
+datos <- read_excel("datos1.xlsx")
+#datos
+```
+
+Se debe tener cuidado, de que el directorio de trabajo, sea el mismo lugar donde se tienen los datos, pues sino les dará error en la lectura.Para verificar se va a la pestaña de session, se ingresa a Set working Directory y luego Choose Directory, y alli se ubica el lugar de trabajo.
+
+Una vez que se hizo lectura de los datos, se procede a revisar la base de datos.
+
+Podemos solicitar y verificar la cantidad de filas y columnas que tienen los datos y tambien los nombres de las variables, con las siguientes instrucciones.
+
+```{r}
+nrow(datos) #número de filas
+ncol(datos) #número de columnas
+names(datos)# nombre de las variables
+```
+Si queremos más información acerca de las variables: contenido y tipo, podemos usar la función str(), por ejemplo sexo es de caracter y peso es númerica.
+
+```{r}
+str(datos)
+```
+
+Podemos hacer un Análisis exploratorio de los datos y verificar si se tienen datos faltantes.
+
+
+```{r}
+datosfaltantes <- read_excel("datos2.xlsx")
+#datos faltantes
+#instruccion para detectar datos faltantes (TRUE, INDICA QUE SI TIENE) (FALSE QUE NO TIENE)
+
+any(is.na.data.frame(datosfaltantes))
+```
+
+
+```{r}
+#Permite detectar en que variables estan estos datos faltantes
+summary(datosfaltantes)
+```
+
+Podemos solicitar los primeros n datos en la base.
+
+```{r}
+head(datos,4)
+
+datos[2,3] #ingresa al dato en la posición segunda fila y tercer columna
+datos[,3] #imprime la columna 3
+datos$EDAD
+datos$SEXO
+datos$PESO #para llamar, ingresa una variable especifica
+
+```
+      **Tabla de cruce de variables**
+      
+*Tabla de cruce de variables sin formato*
+Ejemplo 1: 
+```{r}
+tabla_contigencia2 <-(table(datos[c("SEXO", "TIPOPASTA")]))
+
+rownames(tabla_contigencia2)=c("Hombre","Mujer")
+colnames(tabla_contigencia2)=c("Suave","Medio","Fuerte")
+tabla_contigencia2
+```
+
+Ejemplo2:
+```{r}
+tabla_contigencia3<-table(datos[c("SEXO","CANTDIASQ")])
+
+rownames(tabla_contigencia3)=c("Hombre","Mujer")
+tabla_contigencia3
+```
+**Cuadro con formato** 
+```{r}
+TipoPasta <-c("Suave","Medio","Fuerte")
+
+Hombre<-as.vector(table(datos$TIPOPASTA[datos$SEXO=="H"]))
+Mujer<-as.vector(table(datos$TIPOPASTA[datos$SEXO=="M"]))
+
+tablapasta <-data.frame(TipoPasta,Hombre,Mujer)
+colnames(tablapasta)<-c("Tipo de Pasta", "Hombre", "Mujer")
+
+if(!require("flextable")){
+  install.packages("flextable")
+library("flextable")
+}
+#como modificar las tablas
+tabla<-flextable::align(flextable(tablapasta), align="center", part= "all")
+tabla<-set_caption(tabla, "Cuadro 1: Cantidad de pacientes por Sexo según Tipo de pasta, Belen. Enero 2016")
+tabla <- add_footer_lines(tabla, "Fuente: Dr.Carlos Eduardo Méndez Castro")
+tabla <- color(tabla, part="all", color="gray21")
+tabla <- color(tabla, part="header", color="gray21")
+tabla <- color(tabla, part= "footer", color="black")
+tabla
+```
+
+
+*Tabla con formato con totales*
+```{r}
+
+TipoPasta<-c("Suave","Medio","Fuerte","Total")
+
+Hombre<-c(8,7,5,20)
+Mujer<-c(7,8,7,22)
+Total<-c(15,15,12,42)
+tabla2<-data.frame(TipoPasta,Hombre,Mujer,Total)
+colnames(tabla2)<-c("Tipo de Pasta", "Hombre", "Mujer", "Total")
+
+if(!require("flextable")){
+  install.packages("flextable")
+library("flextable")
+}
+
+#como centrar las tablas
+tabla2<-flextable::align(flextable(tabla2),align="center",part="all")
+tabla2<-set_caption(tabla2, "Cuadro 2: Cantidad de pacientes según Tipo de pasta por Sexo. Belen, Enero 2016")
+#tabla2 <-theme_vanilla(tabla2)
+tabla2 <- add_footer_lines(tabla2, "Fuente: Dr. Carlos Eduardo Méndez Castro")
+tabla2 <- color(tabla2, part="all", color="gray21")
+tabla2 <- color(tabla2, part="header", color="gray14")
+tabla2 <- color(tabla2, part="footer", color="black")
+tabla2
+```
+
+
+**Ejercicio:** Construya un cuadro de cruces de variables que muestre la cantidad de estudiantes por sexo según Edad.
+
+```{r}
+tabla<-table(datos[c("EDAD","SEXO")])
+
+Edad<-c(4,5,6,7,8)
+Hombre<-as.vector(table(datos$EDAD[datos$SEXO=="H"]))
+Mujer<-as.vector(table(datos$EDAD[datos$SEXO=="M"]))
+
+tabla22<-data.frame(Edad, Hombre, Mujer)
+tabla22
+colnames(tabla22)<-c("Edad", "Hombre", "Mujer")
+
+if(!require("flextable")){
+  install.packages("flextable")
+library("flextable")
+}
+#formato de tablas
+tabla2 <-flextable::align(flextable(tabla22),align="center",part="all")
+tabla2<-set_caption(tabla2, "Cuadro 2: Cantidad de pacientes por Sexo según edad. Belen, Enero 2016")
+#tabla2 <- theme_vanilla(tabla2)
+tabla2 <- add_footer_lines(tabla2,"Fuente: Dr. Carlos Eduardo Méndez Castro")
+tabla2 <- color(tabla2, part = "all", color="gray21")
+tabla2 <- color(tabla2, part = "header", color = "gray14")
+tabla2 <- color(tabla2, part = "footer", color="black")
+tabla2
+```
+
+
+**Obtencion de frecuencias absolutas y relativas**
+
+Para calcular las frecuencias absolutas o relativas, acumuladas usaremos básicamente las funciones: table(), prop.table().
+
+Cálculo de las frecuencias absolutas: 
+```{r}
+Tabla.abs <-table(datos$SEXO)
+Tabla.abs
+```
+Cálculo de las frecuencias relativas:
+```{r}
+Tabla.rel<-prop.table(Tabla.abs) #Calcula las frecuencias relativas, a partir de las frecuencias absolutas
+Tabla.rel
+```
+Cálculo de las frecuencias relativas en porcentaje: 
+
+```{r}
+Tabla.rel <-round(Tabla.rel*100,2) #redondea a dos decimales los porcentajes.
+Tabla.rel
+```
+Cálculo de las frecuencias absolutas acumuladas (menos de) (cumsum):
+```{r}
+
+Tabla.abs2 <- table(datos$EDAD)
+Tabla.acum <- cumsum(Tabla.abs2)
+
+Tabla.acum
+
+```
+De igual forma se pueden acumular las frecuencias relativas.
+```{r}
+Tabla.abs2 <- table(datos$EDAD)
+Tabla.re2 <- round(prop.table(Tabla.abs2),4) #Frecuen relativas
+Tabla.acum2 <- cumsum(Tabla.re2) #acumuladas de frecuencias relativas
+Tabla.acum2
+```
+Los porcentajes acumulados se pueden obtener de la siguiente manera
+
+```{r}
+#opcion1
+Tabla.acum3<-round(Tabla.acum2*100,2)
+
+#Opcion2 
+Tabla.re3 <- round(Tabla.re2*100,2)
+#FRECUEN PORCENTUALES ACUMULADAS
+Tabla.acum3 <- cumsum(Tabla.re3)
+Tabla.acum3
+
+#Opcion 3
+Tabla.re3 <-round(prop.table(table(datos$EDAD))*100,2)
+#FRECUEN PORCENTUALES ACUMULADOS
+Tabla.acum3 <- cumsum(Tabla.re3)
+Tabla.acum3
+```
+**Cuadro de Distribucion de frecuencia**
+
+**Variable Cualitativa**
+```{r}
+#Calculando la frecuencia absoluta
+frec_absoluta <- as.vector(table(datos$SEXO))
+
+#Calculando la frecuencia relativa(en porcentaje)
+frec_relativa <- prop.table(frec_absoluta) * 100
+
+#Calculando la frecuencia acumulada absoluta
+frec_acumulada <- cumsum(frec_absoluta)
+
+#Calculando la frecuencia relativa acumulada
+frec_relativa_acumulada <- cumsum(frec_relativa)
+
+nombre<-c("Hombre", "Mujer")
+
+tabla_frecuenciasnueva <- data.frame(nombre, frec_absoluta, round(frec_relativa, 2))
+
+colnames(tabla_frecuenciasnueva)=c("Sexo", "Cantidad de estudiantes", "Porcentaje de estudiantes")
+#Imprimiendo la tabla de frecuencias
+#print (tabla_frecuenciasnueva)
+
+#formato a las tablas
+if(!require("flextable")){
+  install.packages("flextable")
+library("flextable")
+}
+
+tabla3<-flextable::align(flextable(tabla_frecuenciasnueva), align="center", part="all")
+tabla3<-set_caption(tabla3, "Cuadro 3:Cantidad de pacientes según sexo. Belén, Enero 2016.")
+tabla3<-add_footer_lines(tabla3, "Fuente : Dr.Carlos Eduardo Méndez Castro")
+tabla3 <- color(tabla3, part ="all", color ="gray21")
+tabla3 <- color(tabla3, part ="header", color ="gray14")
+tabla3 <- color(tabla3, part ="footer", color ="black")
+tabla3
+```
+*Ejercicio 1:*
+Construir un cuadro de distribución de frecuencias para la varible Tipo de pasta que incluya las columnas tipo de pasta, frecuencia absoluta, porcentaje y frecuencia acumulada absoluta. incluya los elementos de presentación. 
+
+```{r}
+#Calculando la frecuencia absoluta
+frec_absoluta <- as.vector(table(datos$TIPOPASTA))
+
+#Calculando la frecuencia relativa(en porcentaje)
+frec_relativa <- prop.table(frec_absoluta) * 100
+
+#Calculando la frecuencia acumulada absoluta
+frec_acumulada <- cumsum(frec_absoluta)
+
+#Calculando la frecuencia relativa acumulada
+frec_relativa_acumulada <- cumsum(frec_relativa)
+
+nombre<-c("SUAVE","MEDIO","FUERTE")
+
+tabla_frecuenciasnueva <- data.frame(nombre, frec_absoluta, round(frec_relativa, 2))
+
+colnames(tabla_frecuenciasnueva)=c("Pasta", "Cantidad de uso", "Porcentaje de uso")
+#Imprimiendo la tabla de frecuencias
+#print (tabla_frecuenciasnueva)
+
+#formato a las tablas
+if(!require("flextable")){
+  install.packages("flextable")
+library("flextable")
+}
+
+tabla3<-flextable::align(flextable(tabla_frecuenciasnueva), align="center", part="all")
+tabla3<-set_caption(tabla3, "Cuadro 3:Cantidad de tipo de pasta según consumo. Belén, Enero 2016.")
+tabla3<-add_footer_lines(tabla3, "Fuente : Dr.Carlos Eduardo Méndez Castro")
+tabla3 <- color(tabla3, part ="all", color ="gray21")
+tabla3 <- color(tabla3, part ="header", color ="gray14")
+tabla3 <- color(tabla3, part ="footer", color ="black")
+tabla3
+```
+**Variables dsicretas**
+
+*Ejercicio 2:*
+Construya un cuadro de distribución de frecuencias para la variable Cantidad de dias con quejas que incluya la frecuencia absoluta, porcentaje y porcentajes acumulados, además de los elementos de presentación.
+
+```{r}
+#Calculando la frecuencia absoluta
+frec_absoluta <- as.vector(table(datos$CANTDIASQ))
+
+#Calculando la frecuencia relativa(en porcentaje)
+frec_relativa <- prop.table(frec_absoluta) * 100
+
+#Calculando la frecuencia acumulada absoluta
+frec_acumulada <- cumsum(frec_absoluta)
+
+#Calculando la frecuencia relativa acumulada
+frec_relativa_acumulada <- cumsum(frec_relativa)
+
+nombre<-names(table(datos$CANTDIASQ))
+# Crear data frame con todas las columnas
+tabla_frecuenciasnueva <- data.frame(
+  `Días con quejas` = nombre,
+  `Frecuencia absoluta` = frec_absoluta,
+  `Porcentaje (%)` = round(frec_relativa, 2),
+  `Frecuencia acumulada` = frec_acumulada,
+  `Porcentaje acumulado (%)` = round(frec_relativa_acumulada, 2)
+)
+
+#formato a las tablas
+if(!require("flextable")){
+  install.packages("flextable")
+library("flextable")
+}
+
+tabla3<-flextable::align(flextable(tabla_frecuenciasnueva), align="center", part="all")
+tabla3<-set_caption(tabla3, "Cuadro 2: Distribución de frecuencia de días con quejas. Belén, Enero 2016.")
+tabla3<-add_footer_lines(tabla3, "Fuente : Dr.Carlos Eduardo Méndez Castro")
+tabla3 <- color(tabla3, part ="all", color ="gray21")
+tabla3 <- color(tabla3, part ="header", color ="gray14")
+tabla3 <- color(tabla3, part ="footer", color ="black")
+tabla3
+```
+**Tabla de Frecuencias para variables continuas o discretas con muchos valores posibles**
+
+Debemos tener claro el rango de valores que tiene la variable.
+```{r}
+min(datos$PESO) #mínimo de los datos
+max(datos$PESO) #máximo de los datos
+```  
+construcción de tabla
+```{r}
+TablaCont <-as.data.frame(
+  table(PESO = factor(cut(datos$PESO,
+                          include.lowest = TRUE, 
+                          right =F, 
+                          breaks=7)))
+  )
+
+TablaCont
+```
+
+
+Tabla con formato
+```{r}
+TablaFrecont<- transform(TablaCont, frecuA=cumsum(Freq), Relativa=round(prop.table(Freq)*100,2), RElAc=round(cumsum(prop.table(Freq)*100),2))
+
+colnames(TablaFrecont)=c("Peso", "Cantidad de niños", "Cantidad Acumulada de niños","Porcentaje de niños","Porcentaje Acumulado de niños")
+
+if(!require("flextable")){
+  install.packages("flextable")
+library("flextable")
+}
+tabla5<-flextable::align(flextable(TablaFrecont),align="center",part = "all")
+tabla5<-set_caption(tabla5, "Cuadro 5: Cantidad de pacientes según peso, Belén, Enero 2016.")
+tabla5 <- add_footer_lines(tabla5, "Fuente: Dr. Carlos Eduardo Méndez Castro")
+tabla5 <- color(tabla5, part ="all", color ="gray21")
+tabla5 <- color(tabla5, part ="header", color ="gray14")
+tabla5 <- color(tabla5, part ="footer", color ="black")
+tabla5
+```
+
+*Ejercicio 3:*
+Construya un cuadro de distribución de frecuencias para la variable talla que incluya 6 clases,
+la frecuencia absoluta, porcentaje y porcentajes acumulados, además de los elementos de presentación.
+
+```{r}
+TablaCont <-as.data.frame(
+  table(PESO = factor(cut(datos$TALLA,
+                          include.lowest = TRUE, 
+                          right =F, 
+                          breaks=6)))
+  )
+
+TablaCont
+TablaFrecont<- transform(TablaCont, frecuA=cumsum(Freq), Relativa=round(prop.table(Freq)*100,2), RElAc=round(cumsum(prop.table(Freq)*100),2))
+
+colnames(TablaFrecont)=c("TALLA", "Cantidad de talla", "Cantidad Acumulada de talla","Porcentaje de talla","Porcentaje Acumulado de talla")
+
+if(!require("flextable")){
+  install.packages("flextable")
+library("flextable")
+}
+tabla5<-flextable::align(flextable(TablaFrecont),align="center",part = "all")
+tabla5<-set_caption(tabla5, "Cuadro 5: Cantidad de pacientes según talla, Belén, Enero 2016.")
+tabla5 <- add_footer_lines(tabla5, "Fuente: Dr. Carlos Eduardo Méndez Castro")
+tabla5 <- color(tabla5, part ="all", color ="gray21")
+tabla5 <- color(tabla5, part ="header", color ="gray14")
+tabla5 <- color(tabla5, part ="footer", color ="black")
+tabla5
+```

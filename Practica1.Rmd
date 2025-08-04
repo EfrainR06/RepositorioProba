@@ -123,7 +123,7 @@ CV1
 CV2
 ```
 
-
+  
 **Resumen de salidas**
 Hay dos funciones que resultan especialmente útiles: la función summary() y la función fivenum(). Ambas
 funciones ofrecen un resumen de los parámetros de posición más importantes.
