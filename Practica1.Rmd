@@ -1,0 +1,140 @@
+---
+title: "Practica1"
+author: "Dr Efrain Retana Segura"
+date = "2025-03-08"
+output: html_document
+---
+
+**Lectura de datos**¨
+```{r}
+if(!require("readxl")){
+  install.packages("readxl")
+library("readxl")
+}
+datos <- read_excel("datos1.xlsx")
+#datos
+```
+**Promedio** 
+```{r}
+media<-mean(datos$PESO, na.rm=TRUE)
+cat("El peso promedio entre los niños y niñas del Consultorio de odontología en Belén en Enero 2016 es de: ",
+media)
+```
+
+
+**Mediana**
+```{r}
+median(datos$PESO, na.rm = TRUE)
+```
+
+
+**Moda**
+
+Moda de la variable destino de los residuos solidos urbanos.
+
+```{r}
+if(!require("modeest")){
+  install.packages("modeest")
+  library("modeest")
+}
+
+moda<-mfv(datos$TIPOPASTA)
+cat("El tipo de pasta más frecuente entre los niños y niñas en el consultorio de odontología en Belén en Enero 2016 es de:", moda)
+
+```
+
+
+```{r}
+#Obtencion de frecuencias absolutas (ver más adelante en el script)
+frec.talla<-table(datos$TALLA)
+frec.talla
+#Obtencion del valor (y posición) de máxima frecuencia absoluta
+moda<-frec.talla[which.max(frec.talla)]
+moda
+
+# Si solo queremos el valor de la moda
+names(moda)
+```
+
+Ejercicio A: A continuación se ofrecen los datos correspondientes al tiempo de espera (en minutos) de 50 usuarios de una biblioteca hasta que son atendidos por algún miembro del personal de está
+1 3 5 20 21 4 7 9 10 12 20 18 6 4 13 11 10 13 15 9 4 20 2 22 8 6 11 4 8 6 5 18 19 20 7 15 16 13 12 14 7 10 5 24 11 8 9 10 11 7
+
+Determine e interprete en términos del problema, la moda, la mediana y la media aritmética
+
+```{r}
+tiempo<-c(1,3,5,20,21,4,7,9,10,12,20,18,6,4,13,11,10,13,15,9,4,20,2,22,8,6,11,4,8,6,5,18,19,20,7,15,16,13,12,14,7,10,5,24,11,8,9,10,11,7)
+
+mean(tiempo)
+
+median(tiempo)
+
+frec.tiempo<-table(tiempo)
+frec.tiempo
+modatiempo <-frec.tiempo[which.max(frec.tiempo)]
+names(modatiempo)
+```
+
+Promedio: El tiempo de espera de los 50 usuarios hasta son atendidos por algún miembro del personal es de 10.86 minutos
+
+Mediana: El 50% de los usuarios esperan 10 minutos o menos hasta que son atendidos por algún miembro del personal
+
+Moda: la moda en este conjunto de datos no es útil, pues es multimodal.
+
+**Percentiles**
+
+```{r}
+#quantile(x,probs=m,na.rm=TRUE)
+
+quantile(datos$PESO, probs=75/100, na.rm=TRUE) #PERCENTIL 5
+
+#CUARTIL 1
+quantile(datos$TALLA, probs=c(25/100, 50/100, 75/100), na.rm = TRUE)
+
+```
+
+determine el percentil 3,15,80 y 90 para la variable talla
+```{r}
+
+quantile(datos$TALLA, probs=c(3/100,15/100,80/100,90/100), na.rm=TRUE)
+
+#CUARTIL 1
+quantile(datos$TALLA, probs=c(25/100, 50/100, 75/100), na.rm=TRUE)
+
+```
+
+**Varianza**
+```{r}
+var(datos$PESO, na.rm = TRUE)
+```
+
+
+**Desviacion estandar**
+```{r}
+sd(datos$PESO, na.rm = TRUE)
+```
+
+
+**Coeficiente de variación**
+```{r}
+CV1<-sd(datos$PESO, na.rm = TRUE)/mean(datos$PESO, na.rm = TRUE)*100
+CV2<-sd(datos$TALLA, na.rm= TRUE)/mean(datos$TALLA, na.rm = TRUE)*100
+
+CV1
+CV2
+```
+
+
+**Resumen de salidas**
+Hay dos funciones que resultan especialmente útiles: la función summary() y la función fivenum(). Ambas
+funciones ofrecen un resumen de los parámetros de posición más importantes.
+
+Si la variable es cuantitativa, la función summary() nos proporciona el minimo, el máximo, el primer y tercer
+cuartil, la mediana, la media y el número de datos faltantes, si los hay: 
+```{r}
+summary(datos$PESO)
+```
+
+La función fivenum() muestra los Tukey Five-number, o sea, nos proporciona también el mínimo. el máximo. el primer y tercer cuartil y la mediana. sólo si la variable es cuantitativa:  
+```{r}
+fivenum(datos$PESO)
+```
